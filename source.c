@@ -5,17 +5,32 @@
 void init_minimap(minimap *m,int niveau)
 {
 	
-    if (niveau==1)
-    m->backg_img = IMG_Load("");
-    else 
-    {m->back_img = IMG_Load("");}
-	
-	m->player_img = IMG_Load("");
 
-    m->pos_minimap.x = 0;
-    m->pos_minimap.y = 0;
+	
+m->player_img = IMG_Load("mario2.png");
+if (niveau==1)
+    m->back_img = IMG_Load("mini.jpg");
+    else 
+    {m->back_img = IMG_Load("level2.jpg");}
+	
+
+    m->pos_back.x =589;
+    m->pos_back.y = 0;
     m->pos_player.x = 0;
-    m->pos_player.y = 0;
+    m->pos_player.y = 320;
+}
+void initbackground(image *a)
+{
+a->img=IMG_Load("level1.jpg");
+if(a->img==NULL){return;}
+a->pos1.x=0;
+a->pos1.y=0;
+a->pos1.w=736;
+a->pos1.h=405;
+a->pos2.x=0;
+a->pos2.y=0;
+a->pos2.w=736	;
+a->pos2.h=405;
 }
 
 
@@ -38,8 +53,7 @@ SDL_FreeSurface(m->back_img);
 SDL_FreeSurface(m->player_img);
 }
 
-SDL_Surface *surf = IMG_load("mario.jpg");
-SDL_Surface * surfM = IMG_load("backgroundMask.jpg");
+
 
 
 
@@ -56,7 +70,7 @@ SDL_GetRGB(col,pSurface->format, &color.r, &color.g, &color.b);
  return (color);
 }
 
-int CollisionParfaite(SDL_Surface *masque, SDL_Rect posJoueur) {
+int CollisionParfaite(SDL_Surface *masque, SDL_Rect pos_joueur) {
     SDL_Color obstacleColor;
     int collision ;
 
@@ -87,7 +101,7 @@ pos[7].y=pos_joueur.y+pos_joueur.h;
 
 	collision=0;
     for (int i = 0; i < 8 && collision == 0; i++) {
-        obstacleColor = GetPixel(masque, pos[i]);
+        obstacleColor = GetPixel(masque, pos[i].x,pos[i].y);
         if (obstacleColor.r == 0 && obstacleColor.g == 0 && obstacleColor.b == 0) {
             collision = 1;
         }
@@ -105,16 +119,54 @@ if (
     } else 
         return 1; 
 }
-void jouerexplosion 
+void jouerexplosion(SDL_Surface *screen, int x, int y) {
+    Mix_Chunk *sonExplosion = Mix_LoadWAV("explosion.wav");
+    if (sonExplosion == NULL) {
+        printf("Erreur chargement son : %s\n", Mix_GetError());
+        return;
+    }
 
-void animerbackground(SDL_Rect joueur, SDL_Rect platforme)
+    Mix_PlayChannel(-1, sonExplosion, 0); // Joue le son une fois
+
+    SDL_Surface *image = NULL;
+    SDL_Rect pos;
+    pos.x = x;
+    pos.y = y;
+
+    char filename[50];
+
+    int nbFrames = 4; // nombre d’images d’explosion : explosion1.png → explosion6.png
+
+    for (int i = 1; i <= nbFrames; i++) {
+        snprintf(filename, sizeof(filename), "sprite%d.png", i);
+        image = IMG_Load(filename);
+
+        if (image == NULL) {
+            printf("Erreur chargement %s : %s\n", filename, IMG_GetError());
+            continue;
+        }
+
+        SDL_BlitSurface(image, NULL, screen, &pos);
+        
+        SDL_Delay(50); // durée d’affichage de chaque image
+
+        SDL_FreeSurface(image); // libère l’image après l’avoir affichée
+    }
+
+    Mix_FreeChunk(sonExplosion); // libère le son
+}
+void animerbackground(SDL_Surface *screen,SDL_Rect joueur, SDL_Rect platforme)
 {
-Mix_Chunk sonExplosion;
+Mix_Chunk *sonExplosion;
 if(collisionbb(joueur,platforme)==1)
 {
-jouerexplosion(joueur.x,joueur.y);
-sonExplosion= Mix_LoadWAV( "bruit dexplosion son.mp3" );
+jouerexplosion(screen,joueur.x,joueur.y);
+sonExplosion= Mix_LoadWAV( "explosion.wav" );
 Mix_PlayChannel(-1, sonExplosion, 0);
 }
 
 }
+
+
+
+
