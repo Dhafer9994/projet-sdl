@@ -16,7 +16,7 @@ void init_minimap(minimap *m,int niveau);
 void MAJMinimap(SDL_Rect posJoueur, minimap *m, SDL_Rect camera, int redimensionnement);
 void afficher (minimap m, SDL_Surface * screen);
 void Liberer (minimap * m);
-void initbackground(image *a);
+void initbackground(image *a,int niveau);
 SDL_Color GetPixel(SDL_Surface *pSurface,int x,int y);
 int CollisionParfaite(SDL_Surface *masque, SDL_Rect pos_joueur);
 int collisionbb(SDL_Rect perso, SDL_Rect platforme);
