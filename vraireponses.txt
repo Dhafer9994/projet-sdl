@@ -1,0 +1,3 @@
+egg
+age
+All of them
